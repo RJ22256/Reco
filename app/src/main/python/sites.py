@@ -31,6 +31,10 @@ class NotAvailable(Exception):
     """The stream can't be recorded right now (offline / private / blocked)."""
 
 
+class Unsupported(Exception):
+    """The stream can never be recorded by Reco, so waiting won't help."""
+
+
 def resolver_for(url):
     if CB_RE.match(url):
         return chaturbate
@@ -160,7 +164,16 @@ def stripchat(ydl, url):
     for host in list(dict.fromkeys(hosts + list(SC_HOSTS))):
         for path in ("hls/{id}/master/{id}_auto.m3u8", "hls/{id}/master/{id}.m3u8"):
             u = "https://edge-hls.%s/%s" % (host, path.format(id=model_id))
-            if playlist_works(ydl, u, headers):
+            try:
+                master = _text(ydl, u, headers)
+            except Exception:
+                continue
+            if "#EXT-X-MOUFLON" in master:
+                # Stripchat now protects its streams so outside players only get a
+                # placeholder clip. Say so plainly instead of saving a junk file.
+                raise Unsupported("%s is live, but Stripchat blocks recording apps from its "
+                                   "streams, so Reco can't record it" % name)
+            if "#EXTM3U" in master and ("#EXT-X-STREAM-INF" in master or "#EXTINF" in master):
                 return {"url": u, "headers": headers, "uploader": name, "extractor": "Stripchat"}
 
     raise NotAvailable("%s is %s" % (name, status or "not broadcasting"))

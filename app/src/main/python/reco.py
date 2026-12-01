@@ -82,7 +82,7 @@ class Recording:
                         else:
                             stream = None
                             info = ydl.extract_info(self.url, download=False)
-                    except Stopped:
+                    except (Stopped, sites.Unsupported):
                         raise
                     except Exception as e:
                         if not self.wait:

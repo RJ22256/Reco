@@ -48,7 +48,7 @@ def check(site, url):
             out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height",
                                   "-show_entries", "format=duration", "-of", "compact", f], capture_output=True, text=True)
             print("  probe :", (out.stdout or out.stderr).strip().replace("\n", " | "))
-    except sites.NotAvailable as e:
+    except (sites.NotAvailable, sites.Unsupported) as e:
         print("  reco  : NOT AVAILABLE -", e)
     except Exception:
         print("  reco  : CRASH", traceback.format_exc()[-600:])
