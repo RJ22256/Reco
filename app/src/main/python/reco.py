@@ -16,6 +16,8 @@ from urllib.parse import urljoin
 import yt_dlp
 from yt_dlp.networking import Request
 
+import sites
+
 _lock = threading.Lock()
 _recordings = {}
 _next_id = 1
@@ -72,24 +74,34 @@ class Recording:
                 ydl = yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "noplaylist": True,
                                         "format": "best/bestvideo", "skip_download": True})
                 try:
+                    resolver = sites.resolver_for(self.url)
                     try:
-                        info = ydl.extract_info(self.url, download=False)
+                        if resolver:
+                            s = resolver(ydl, self.url)
+                            stream = (s["url"], s["headers"], s["uploader"], s["extractor"])
+                        else:
+                            stream = None
+                            info = ydl.extract_info(self.url, download=False)
+                    except Stopped:
+                        raise
                     except Exception as e:
                         if not self.wait:
                             raise
                         self.state = "waiting"
-                        self.message = "Offline - will start when live (" + _short_error(e) + ")"
+                        self.message = "Waiting - " + _short_error(e) + ". Checking again every minute"
                         self._sleep(WAIT_SECONDS)
                         continue
 
-                    if info.get("_type") == "playlist" and info.get("entries"):
-                        info = next(iter(info["entries"]))
-                    if info.get("is_live") is False and not self.wait:
-                        self.message = "Not live - downloading video"
-                    uploader = info.get("uploader_id") or info.get("uploader") or info.get("id")
-                    self.name = "%s (%s)" % (uploader or "stream", info.get("extractor_key") or "web")
-
-                    self._record(ydl, info, uploader)
+                    if stream:
+                        url, headers, uploader, extractor = stream
+                        self.name = "%s (%s)" % (uploader, extractor)
+                        self._record_hls(ydl, url, headers, uploader, extractor)
+                    else:
+                        if info.get("_type") == "playlist" and info.get("entries"):
+                            info = next(iter(info["entries"]))
+                        uploader = info.get("uploader_id") or info.get("uploader") or info.get("id")
+                        self.name = "%s (%s)" % (uploader or "stream", info.get("extractor_key") or "web")
+                        self._record(ydl, info, uploader)
                 finally:
                     ydl.close()
 
