@@ -5,6 +5,7 @@ on:
     paths:
       - "app/src/main/python/**"
       - "tools/**"
+      - ".github/workflows/diagnose.yml"
   workflow_dispatch:
 
 jobs:
@@ -15,5 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -U yt-dlp certifi && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -U yt-dlp certifi && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: python tools/diagnose.py
