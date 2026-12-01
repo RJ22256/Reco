@@ -1,0 +1,12 @@
+# streamrec channel list - one per line. Edit any time; changes are picked up within ~10s.
+#
+#   cb:username        -> Chaturbate
+#   sc:username        -> Stripchat
+#   twitch:username    -> Twitch
+#   kick:username      -> Kick
+#   https://...        -> any other live stream URL yt-dlp supports
+#
+# Lines starting with # are ignored. Examples (remove the # to enable):
+# cb:example_user
+# sc:example_user
+# https://www.youtube.com/@SomeChannel/live
