@@ -1,4 +1,7 @@
-recordings/
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.keystore
 __pycache__/
-*.ts
-*.mp4

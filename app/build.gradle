@@ -1,0 +1,34 @@
+plugins {
+    id "com.android.application"
+    id "com.chaquo.python"
+}
+
+android {
+    namespace "com.rj.reco"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.rj.reco"
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
+        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        ndk { abiFilters "arm64-v8a", "x86_64" }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version "3.12"
+        pip {
+            // Latest yt-dlp is pulled in on every build (site fixes land here).
+            install "yt-dlp"
+            install "certifi"
+        }
+    }
+}

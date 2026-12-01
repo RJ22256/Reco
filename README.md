@@ -1,91 +1,33 @@
 # Reco
 
-Reco automatically records live streams when they go online. It works with Chaturbate and Stripchat, plus Twitch, Kick, YouTube Live and any other site [yt-dlp](https://github.com/yt-dlp/yt-dlp) supports.
+Reco is an Android app for recording live streams. Paste the link and tap **Record**.
 
-It runs on **Android** (through Termux) and on **Windows, Mac and Linux**.
+It works with Chaturbate, Stripchat, Twitch, Kick, YouTube Live, direct `.m3u8` links, and any other site [yt-dlp](https://github.com/yt-dlp/yt-dlp) supports.
 
----
+## Install
 
-## 📱 Android
+1. On your phone, open **[Releases → Reco.apk](https://github.com/RJ22256/Reco/releases/latest/download/Reco.apk)** to download it.
+2. Open the downloaded file. If Android asks, allow your browser to *install unknown apps*.
+3. Open **Reco**. When it asks for notifications, tap **Allow**.
 
-1. Install **Termux** from [F-Droid](https://f-droid.org/packages/com.termux/). The Play Store version is outdated.
-2. Open Termux and run:
-   ```
-   termux-setup-storage
-   pkg install -y git
-   git clone https://github.com/RJ22256/Reco ~/Reco
-   cd ~/Reco && bash setup_android.sh
-   ```
-3. Add channels:
-   ```
-   nano ~/streamrec/channels.txt
-   ```
-4. Start recording:
-   ```
-   rec
-   ```
+## Use
 
-Recordings are saved to your phone's **Downloads/streamrec** folder, and recording continues with the screen off.
+- **Paste and Record:** copy the live stream link, tap **Paste**, then tap **● RECORD**.
+- **Share:** in your browser, tap **Share → Reco**. The link is filled in for you.
+- **Wait for live:** if this is ticked and the streamer is offline, Reco checks every minute and starts recording as soon as they go live. It does the same again for their next stream.
+- You can record several streams at once. Recording carries on in the background with the screen off, and the notification has a **Stop all** button.
+- Videos are saved to **Download/Reco**. Tap **Open folder** to see them.
 
-**Tips**
-- In Android Settings, turn off battery optimisation for Termux so Android doesn't close it.
-- Stay on Wi-Fi and charging if you can. One hour of HD video is about 1–2 GB.
-- Run `rec -f "best[height<=720]"` to record at 720p and use less space.
-- To update the downloader, run `pip install -U yt-dlp`. Do this whenever a site stops working.
+## Tips
 
-> iPhone isn't supported. iOS stops background apps after a few minutes, so recordings would cut off.
+- Turn off battery optimisation for Reco: *Settings → Apps → Reco → Battery → Unrestricted*. Otherwise some phones stop it in the background.
+- One hour of HD video is about 1–2 GB, so use Wi-Fi where you can.
+- If a site stops working, download the APK again. The app is rebuilt every week with the latest yt-dlp, which includes site fixes.
 
----
+## How it works
 
-## 💻 Windows / Mac / Linux
-
-1. Install **Python 3.9+** from [python.org](https://python.org).
-2. Install yt-dlp:
-   ```
-   pip install -U yt-dlp
-   ```
-3. Install **ffmpeg**:
-   - Windows: `winget install ffmpeg`
-   - Mac: `brew install ffmpeg`
-   - Linux: `sudo apt install ffmpeg`
-4. Edit `channels.txt`, then run:
-   ```
-   python streamrec.py
-   ```
-
-Recordings are saved to `recordings/<channel>/<channel>_<date-time>.mp4`. Press **Ctrl+C** to stop; any recordings in progress are closed properly.
-
----
-
-## Channel list (`channels.txt`)
-
-```
-cb:username        # Chaturbate
-sc:username        # Stripchat
-twitch:username
-kick:username
-https://...        # any other live stream URL
-```
-
-You can edit this file while Reco is running. Changes are picked up within about 10 seconds.
-
-## Options
-
-| Option | What it does |
-|---|---|
-| `-o FOLDER` | Save recordings to a different folder |
-| `-i 60` | Check whether channels are live every 60 s (default 120) |
-| `--split-minutes 60` | Start a new file every hour |
-| `--min-free-gb 10` | Pause recording when free space drops below 10 GB |
-| `-f "best[height<=720]"` | Record at 720p or lower |
-| `--keep-ts` | Skip the MP4 conversion and keep the raw `.ts` file |
-| `--cookies-from-browser chrome` | Use your browser login (desktop only) |
-
-## Troubleshooting
-
-- **A channel never records:** first update with `pip install -U yt-dlp`. Then, while the channel is live, run `yt-dlp -F <url>` to see whether yt-dlp can read it at all.
-- **Getting blocked (403 or Cloudflare errors):** set a longer check interval with `-i`. On desktop, also try `--cookies-from-browser`.
+The app is written in Java and runs yt-dlp inside it through [Chaquopy](https://chaquo.com/chaquopy/). yt-dlp finds the real stream address for a page link, and Reco then saves the stream piece by piece for as long as it's live (see `app/src/main/python/reco.py`). GitHub Actions builds the APK on every push and publishes it to the `latest` release.
 
 ## Note
 
-Reco records **public** streams only, for personal viewing, and it doesn't get into private or paid shows. Re-uploading or sharing performers' content without permission is copyright infringement and hurts their income.
+Reco only records **public** streams that you can already watch. It doesn't get into private or paid shows, and it doesn't record encrypted streams. Recordings are for personal use: re-uploading or sharing performers' content without permission is copyright infringement.

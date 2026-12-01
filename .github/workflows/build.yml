@@ -1,0 +1,57 @@
+name: Build Reco APK
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"   # weekly rebuild to pick up yt-dlp site fixes
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      # Keep the same signing key between builds so updates install over the old app.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: reco-signing-key-v1
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Reco.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Reco-apk
+          path: Reco.apk
+
+      - name: Publish download link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Reco (latest build)
+          body: |
+            Tap **Reco.apk** below to download and install on Android.
+            Built from ${{ github.sha }}.
+          files: Reco.apk
+          make_latest: true
